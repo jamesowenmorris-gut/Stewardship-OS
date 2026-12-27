@@ -1,60 +1,81 @@
+"""Reads the chosen sensors and decides the node state."""
+from __future__ import annotations
+
 import logging
+import math
 from datetime import timedelta
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+
+from .const import (
+    CONF_BATTERY,
+    CONF_CONSUMPTION,
+    CONF_SOLAR,
+    LOW_BATTERY_PERCENT,
+    STATE_LOW_BATTERY,
+    STATE_NORMAL,
+    STATE_SOLAR_SURPLUS,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
-class StewardshipCoordinator(DataUpdateCoordinator):
-    """The central brain of the Stewardship OS."""
+# Multipliers to watts. Any other unit is treated as no data.
+POWER_UNITS = {"W": 1.0, "kW": 1000.0}
 
-    def __init__(self, hass: HomeAssistant, config_entry):
-        """Initialize the coordinator."""
+
+class StewardshipCoordinator(DataUpdateCoordinator):
+    """Polls the sensors every 30 seconds."""
+
+    def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry) -> None:
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name="Stewardship OS",
-            update_interval=timedelta(seconds=30),  # Polling interval
+            update_interval=timedelta(seconds=30),
         )
-        self.config_entry = config_entry
 
-    async def _async_update_data(self):
-        """Fetch data from sensors and apply Constitution logic."""
+    def _read(self, key: str, units: dict[str, float]) -> float | None:
+        """Return a sensor value, or None if it cannot be trusted."""
+        entity_id = self.config_entry.data.get(key)
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if state is None:
+            return None
+        factor = units.get(state.attributes.get("unit_of_measurement"))
+        if factor is None:
+            return None
         try:
-            # 1. Fetch current sensor values 
-            # (Replace these with real entity_id lookups later)
-            grid_usage = self.hass.states.get("sensor.grid_power")
-            solar_gen = self.hass.states.get("sensor.solar_power")
-            battery_level = self.hass.states.get("sensor.battery_level")
+            value = float(state.state)
+        except ValueError:  # "unknown", "unavailable" or other text
+            return None
+        return value * factor if math.isfinite(value) else None
 
-            # Default to 0 if sensors aren't ready yet
-            usage = float(grid_usage.state) if grid_usage else 0
-            solar = float(solar_gen.state) if solar_gen else 0
-            battery = float(battery_level.state) if battery_level else 100
+    async def _async_update_data(self) -> dict:
+        battery = self._read(CONF_BATTERY, {"%": 1.0})
+        if battery is not None and not 0 <= battery <= 100:
+            battery = None
+        solar = self._read(CONF_SOLAR, POWER_UNITS)
+        consumption = self._read(CONF_CONSUMPTION, POWER_UNITS)
+        return {
+            "battery_percent": battery,
+            "solar_watts": solar,
+            "consumption_watts": consumption,
+            "node_state": decide(battery, solar, consumption),
+        }
 
-            # 2. Run the Constitution Logic
-            decision = self._apply_constitution(usage, solar, battery)
-            
-            return {
-                "grid_usage": usage,
-                "solar_gen": solar,
-                "battery_level": battery,
-                "node_state": decision
-            }
-        except Exception as err:
-            raise UpdateFailed(f"Error communicating with hardware: {err}")
 
-    def _apply_constitution(self, usage, solar, battery):
-        """
-        The Logic Engine: The interpretation of the Constitution.
-        """
-        # RULE 1: VITALITY (If grid is gone and battery low, shed load)
-        if battery < 20:
-            return "VITALITY_CRITICAL"
-
-        # RULE 2: RESILIENCE (If we have power, we maintain the island)
-        if solar > usage:
-            return "MESH_RECIPROCITY" # We have surplus to share
-            
-        # RULE 3: STABILITY (Standard operation)
-        return "STABLE_GRID"
+def decide(
+    battery: float | None, solar: float | None, consumption: float | None
+) -> str | None:
+    """Return the node state, or None (shown as unknown) without enough data."""
+    if battery is None:
+        return None
+    if battery < LOW_BATTERY_PERCENT:
+        return STATE_LOW_BATTERY
+    if solar is None or consumption is None:
+        return None
+    if solar > consumption:
+        return STATE_SOLAR_SURPLUS
+    return STATE_NORMAL
