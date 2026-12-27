@@ -1,39 +1,33 @@
-from homeassistant.components.sensor import SensorEntity
-from .coordinator import StewardshipCoordinator
+"""Node state sensor."""
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import DOMAIN, STATE_LOW_BATTERY, STATE_NORMAL, STATE_SOLAR_SURPLUS
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    """Set up the Stewardship sensors."""
-    coordinator = hass.data["stewardship"][entry.entry_id]
-    
-    # We add our sensor class here
-    async_add_entities([StewardshipStateSensor(coordinator)])
+    """Set up the sensor."""
+    async_add_entities([StewardshipStateSensor(hass.data[DOMAIN][entry.entry_id])])
 
-class StewardshipStateSensor(SensorEntity):
-    """A sensor that represents the current state of the Mesh."""
 
-    def __init__(self, coordinator: StewardshipCoordinator):
-        self.coordinator = coordinator
-        # The unique ID ensures Home Assistant doesn't duplicate this sensor
+class StewardshipStateSensor(CoordinatorEntity, SensorEntity):
+    """Current state of this home."""
+
+    _attr_name = "Stewardship Node State"
+    _attr_icon = "mdi:home-lightning-bolt"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [STATE_LOW_BATTERY, STATE_SOLAR_SURPLUS, STATE_NORMAL]
+    _attr_translation_key = "node_state"
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator)
         self._attr_unique_id = f"stewardship_state_{coordinator.config_entry.entry_id}"
-        self._attr_name = "Stewardship Node State"
-        self._attr_icon = "mdi:home-lightning-bolt"
 
     @property
-    def state(self):
-        """Returns the current operating mode of the node."""
-        # This pulls directly from the dict we returned in coordinator.py
-        return self.coordinator.data.get("node_state", "INITIALIZING")
-
-    @property
-    def available(self):
-        """Return True if the coordinator has valid data."""
-        return self.coordinator.last_update_success
+    def native_value(self):
+        return self.coordinator.data["node_state"]
 
     @property
     def extra_state_attributes(self):
-        """Return extra data for the dashboard (e.g., usage/gen)."""
-        return {
-            "grid_usage": self.coordinator.data.get("grid_usage"),
-            "solar_gen": self.coordinator.data.get("solar_gen"),
-            "battery_level": self.coordinator.data.get("battery_level"),
-        }
+        data = self.coordinator.data
+        return {k: v for k, v in data.items() if k != "node_state"}

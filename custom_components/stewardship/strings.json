@@ -2,30 +2,41 @@
   "config": {
     "step": {
       "user": {
-        "title": "Stewardship OS Configuration",
-        "description": "Initialize your Node to begin participating in the Mesh.",
+        "title": "Set up Stewardship OS",
+        "description": "Choose the sensors to watch. This integration only reports a state; it does not control any devices.",
         "data": {
-          "node_id": "Node Identifier",
-          "location": "Node Location"
+          "node_id": "Node identifier",
+          "location": "Node location",
+          "battery_sensor": "Battery level (%)",
+          "solar_sensor": "Solar generation (W or kW)",
+          "consumption_sensor": "Home consumption (W or kW)"
+        }
+      },
+      "reconfigure": {
+        "title": "Change Stewardship OS settings",
+        "description": "Choose the sensors to watch. This integration only reports a state; it does not control any devices.",
+        "data": {
+          "node_id": "Node identifier",
+          "location": "Node location",
+          "battery_sensor": "Battery level (%)",
+          "solar_sensor": "Solar generation (W or kW)",
+          "consumption_sensor": "Home consumption (W or kW)"
         }
       }
     },
-    "error": {
-      "cannot_connect": "Failed to connect to the node."
-    },
     "abort": {
-      "already_configured": "This Stewardship Node is already configured."
+      "reconfigure_successful": "Settings updated.",
+      "single_instance_allowed": "Stewardship OS is already set up."
     }
   },
   "entity": {
     "sensor": {
-      "stewardship_node_state": {
-        "name": "Stewardship Node State"
-      }
-    },
-    "switch": {
-      "stewardship_load_shedder": {
-        "name": "Stewardship Load Shedder"
+      "node_state": {
+        "state": {
+          "low_battery": "Low battery",
+          "solar_surplus": "Solar surplus",
+          "normal": "Normal"
+        }
       }
     }
   }

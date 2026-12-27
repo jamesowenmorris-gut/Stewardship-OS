@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Stewardship OS",
+        "description": "Choose the sensors to watch. This integration only reports a state; it does not control any devices.",
+        "data": {
+          "node_id": "Node identifier",
+          "location": "Node location",
+          "battery_sensor": "Battery level (%)",
+          "solar_sensor": "Solar generation (W or kW)",
+          "consumption_sensor": "Home consumption (W or kW)"
+        }
+      },
+      "reconfigure": {
+        "title": "Change Stewardship OS settings",
+        "description": "Choose the sensors to watch. This integration only reports a state; it does not control any devices.",
+        "data": {
+          "node_id": "Node identifier",
+          "location": "Node location",
+          "battery_sensor": "Battery level (%)",
+          "solar_sensor": "Solar generation (W or kW)",
+          "consumption_sensor": "Home consumption (W or kW)"
+        }
+      }
+    },
+    "abort": {
+      "reconfigure_successful": "Settings updated.",
+      "single_instance_allowed": "Stewardship OS is already set up."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "node_state": {
+        "state": {
+          "low_battery": "Low battery",
+          "solar_surplus": "Solar surplus",
+          "normal": "Normal"
+        }
+      }
+    }
+  }
+}
