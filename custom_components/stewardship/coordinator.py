@@ -50,7 +50,9 @@ class StewardshipCoordinator(DataUpdateCoordinator):
             value = float(state.state)
         except ValueError:  # "unknown", "unavailable" or other text
             return None
-        return value * factor if math.isfinite(value) else None
+        if not math.isfinite(value) or value < 0:
+            return None
+        return value * factor
 
     async def _async_update_data(self) -> dict:
         battery = self._read(CONF_BATTERY, {"%": 1.0})

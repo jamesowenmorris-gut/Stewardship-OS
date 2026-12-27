@@ -22,6 +22,6 @@ Stewardship OS only reports a state. It does not control any devices, so do not 
 
 ## Troubleshooting
 
-- **State is Unknown:** check that each chosen sensor has a number and one of the units above.
+- **State is Unknown:** check that each chosen sensor has a number of zero or more and one of the units above. A meter that shows exported power as negative will not work as the consumption sensor.
 - **Integration not found:** restart Home Assistant after downloading.
 - **Upgrading from an earlier version:** use **Reconfigure** to choose your sensors. You can delete the old load shedder switch if it shows as unavailable.

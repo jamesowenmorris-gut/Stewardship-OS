@@ -13,7 +13,7 @@ You choose three sensors: battery level (%), solar generation and home consumpti
 | Low battery | Battery is below 20% |
 | Solar surplus | Solar generation is higher than consumption |
 | Normal | Neither of the above |
-| Unknown | A sensor it needs is missing, unreadable or in another unit |
+| Unknown | A sensor it needs is missing, unreadable, negative or in another unit |
 
 Low battery is reported even if the power sensors are missing.
 

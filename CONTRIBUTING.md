@@ -33,7 +33,7 @@ We follow the standard GitHub "Fork and Pull" model:
 2. **Clone** your fork locally: `git clone https://github.com/YOUR_USERNAME/Stewardship-OS.git`
 3. **Create a branch** for your feature: `git checkout -b feature/your-feature-name`
 4. **Code:** Ensure your code is `async`-compatible and follows Home Assistant's development standards.
-5. **Test:** There are no automated tests yet, so try your change in Home Assistant and say how you tested it.
+5. **Test:** Run `python -m pytest` (needs `homeassistant` and `pytest`), then try your change in Home Assistant.
 6. **Push & Pull Request:** Push your branch and open a Pull Request against our `main` branch.
 
 ---

@@ -26,7 +26,7 @@ The first matching rule wins:
 4. Solar above consumption: `solar_surplus`
 5. Otherwise: `normal`
 
-A reading is unusable if it is missing, not a finite number, in an unsupported unit, or a battery level outside 0 to 100.
+A reading is unusable if it is missing, not a finite number, negative, in an unsupported unit, or a battery level outside 0 to 100.
 
 ## Not built
 
