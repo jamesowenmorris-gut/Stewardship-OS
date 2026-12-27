@@ -1,43 +1,33 @@
-# System Architecture: Stewardship OS
+# Architecture
 
-Stewardship OS is a custom Home Assistant integration designed to manage residential energy as a resilient, communal mesh. 
+Stewardship OS is a Home Assistant integration that reads three sensors and reports one state. It controls nothing and sends no data off Home Assistant.
 
-## 1. Core Principles (The Constitution)
-* **Vitality:** Energy is prioritized for life-critical loads (heating, water, medical).
-* **Reciprocity:** Local energy surpluses are shared with the immediate mesh before grid export.
-* **Resilience:** Nodes must maintain self-sufficiency during grid instability.
+## Files
 
-## 2. High-Level Hierarchy
-The system utilizes a modular, object-oriented approach within the Home Assistant framework:
+All in `custom_components/stewardship/`:
 
-* **Coordinator (`coordinator.py`):** The "Brain." Polls sensors, evaluates the current state against the Constitution, and manages state updates.
-* **Sensors (`sensor.py`):** The "Eyes." Interfaces with physical hardware (Inverters, Shelly EM, etc.) to report real-time power metrics.
-* **Switches (`switch.py`):** The "Hands." Executes load-shedding or islanding commands based on the Coordinator's decisions.
-* **Config Flow (`config_flow.py`):** The "Gatekeeper." Handles onboarding and node-identification.
+| File | Purpose |
+|---|---|
+| `__init__.py` | Loads and unloads the integration |
+| `config_flow.py` | Setup and reconfigure forms |
+| `const.py` | Names, states and the low battery threshold |
+| `coordinator.py` | Reads the sensors every 30 seconds and decides the state |
+| `sensor.py` | The **Stewardship Node State** entity |
+| `manifest.json` | Integration metadata |
+| `strings.json`, `translations/en.json` | Text for forms and states |
 
-## 3. Data Flow
-1.  **Ingestion:** Sensors poll local hardware every 30 seconds.
-2.  **Analysis:** The `Coordinator` evaluates data against grid conditions (price, frequency, local mesh demand).
-3.  **Governance:** The `Coordinator` selects an operational mode (STABLE, CONSERVATION, ISLAND).
-4.  **Action:** The system updates relevant switches and binary sensors.
+## How the state is decided
 
-## 4. Node-to-Node Communication (The Mesh)
-*Future Implementation:* Nodes communicate via a local MQTT broker. 
-* **Discovery:** Nodes broadcast their "Capacity-Available" status.
-* **Negotiation:** If a node is in a "High-Demand" state, it requests surplus energy from the nearest "High-Capacity" node.
+The first matching rule wins:
 
-## 5. Security Model
-* **Local-First:** No sensitive data leaves the local network. 
-* **Secrets:** API keys and credentials are never stored in the code; they are managed via Home Assistant's `secrets.yaml`.
-* **Air-Gapped Potential:** The system is designed to function fully even if the external Internet connection is severed.
+1. Battery reading unusable: unknown
+2. Battery below 20%: `low_battery`
+3. Solar or consumption reading unusable: unknown
+4. Solar above consumption: `solar_surplus`
+5. Otherwise: `normal`
 
-## 6. Directory Structure
-```text
-/custom_components/stewardship
-├── __init__.py        # Integration entry point
-├── coordinator.py     # Main logic engine
-├── sensor.py          # Entity definition
-├── switch.py          # Load management logic
-├── config_flow.py     # Setup wizard
-└── manifest.json      # Dependencies and metadata
-```
+A reading is unusable if it is missing, not a finite number, in an unsupported unit, or a battery level outside 0 to 100.
+
+## Not built
+
+Load control, grid outage detection and sharing energy between homes over MQTT are ideas only. See the principles in the [README](../README.md).

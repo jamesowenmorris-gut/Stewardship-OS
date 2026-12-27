@@ -1,57 +1,27 @@
 # Installing Stewardship OS
 
-Welcome to the **Stewardship OS Pilot Program**. By installing this software, your home is becoming a Node in a resilient, decentralized energy mesh. 
+Stewardship OS only reports a state. It does not control any devices, so do not rely on it for heating, water or medical equipment.
 
-This guide will walk you through the installation process. If you encounter any issues, please check the [Troubleshooting section](#troubleshooting) or reach out to the project coordinator.
+## Before you start
 
-## Prerequisites
-Before starting, ensure you have the following:
-* **A running Home Assistant instance:** (Version 2024.1 or newer recommended).
-* **HACS (Home Assistant Community Store):** If you don't have it, [install HACS first](https://hacs.xyz/docs/setup/download/).
+- Home Assistant. It has been tested on 2026.2.3 only.
+- [HACS](https://hacs.xyz/). Installing through HACS has not yet been tested.
+- Three sensors: battery level (%), solar generation (W or kW) and home consumption (W or kW). Each needs the matching device class (battery or power) to appear in the setup form.
 
----
+## Install
 
-## Installation Steps
+1. In HACS, open the three-dot menu and choose **Custom repositories**.
+2. Add `https://github.com/jamesowenmorris-gut/Stewardship-OS` with category **Integration**.
+3. Download **Stewardship OS**, then restart Home Assistant.
+4. Go to **Settings > Devices & Services > Add Integration > Stewardship OS**.
+5. Enter a node identifier and location, then choose your three sensors.
 
-### 1. Add Stewardship OS to HACS
-Stewardship OS is currently in its Pilot phase and is installed via HACS as a "Custom Repository."
+## Check it works
 
-1. Open your **Home Assistant** dashboard.
-2. Click on **HACS** in the sidebar.
-3. Click the **three dots** in the top right corner.
-4. Select **Custom repositories**.
-5. In the **Repository** field, paste this URL:
-   `https://github.com/[YOUR_GITHUB_USERNAME]/stewardship-os`
-6. In the **Category** dropdown, select **Integration**.
-7. Click **Add**.
-
-### 2. Download the Integration
-1. Once the repository is added, a new card for "Stewardship OS" should appear in your HACS list (or you can search for it).
-2. Click **Download**.
-3. A confirmation dialog will appear. Click **Download** again.
-
-### 3. Restart Home Assistant
-For the system to recognize the new code, you must restart your Home Assistant instance:
-1. Go to **Settings** > **System**.
-2. Click the **Power icon** (top right) and select **Restart Home Assistant**.
-
-### 4. Configure the Node
-After the restart, we need to activate the "Brain" of the OS:
-1. Go to **Settings** > **Devices & Services**.
-2. Click **+ Add Integration** (bottom right).
-3. Search for **Stewardship OS**.
-4. Follow the on-screen prompts to register your Node.
-
----
-
-## Verification
-Once installed, a new entity named **"Stewardship Node State"** will be created. 
-* If the state shows `STABLE`, your node is connected and the Constitution is active.
-* If the state is `UNAVAILABLE`, please check your sensor connections.
+**Stewardship Node State** should show Low battery, Solar surplus or Normal. It refreshes every 30 seconds.
 
 ## Troubleshooting
-* **"Integration not found":** Ensure you clicked the "Restart" button after installing in HACS. Browsing the UI isn't enough; the core engine must be reloaded.
-* **Permissions:** Ensure your Home Assistant user has administrative rights to add integrations.
 
----
-*Built for the future of energy sovereignty. If you have questions about the Constitution or Mesh connectivity, please refer to the [ARCHITECTURE.md](/docs/ARCHITECTURE.md).*
+- **State is Unknown:** check that each chosen sensor has a number and one of the units above.
+- **Integration not found:** restart Home Assistant after downloading.
+- **Upgrading from an earlier version:** use **Reconfigure** to choose your sensors. You can delete the old load shedder switch if it shows as unavailable.
