@@ -18,7 +18,7 @@ We are always looking for improvements to the integration, especially:
 Clear documentation is as important as code. If you find something confusing in the setup or want to improve the `ARCHITECTURE.md`, please submit a Pull Request.
 
 ### 3. Feedback & Bugs
-If you find a bug, please [open an issue](https://github.com/[YOUR_GITHUB_USERNAME]/stewardship-os/issues). Please include:
+If you find a bug, please [open an issue](https://github.com/jamesowenmorris-gut/Stewardship-OS/issues). Please include:
 * Your hardware setup (Inverter/Battery type).
 * A clear description of the issue.
 * Logs (if possible).
@@ -30,10 +30,10 @@ If you find a bug, please [open an issue](https://github.com/[YOUR_GITHUB_USERNA
 We follow the standard GitHub "Fork and Pull" model:
 
 1. **Fork** the repository to your own account.
-2. **Clone** your fork locally: `git clone https://github.com/YOUR_USERNAME/stewardship-os.git`
+2. **Clone** your fork locally: `git clone https://github.com/YOUR_USERNAME/Stewardship-OS.git`
 3. **Create a branch** for your feature: `git checkout -b feature/your-feature-name`
 4. **Code:** Ensure your code is `async`-compatible and follows Home Assistant's development standards.
-5. **Test:** Run your tests locally.
+5. **Test:** There are no automated tests yet, so try your change in Home Assistant and say how you tested it.
 6. **Push & Pull Request:** Push your branch and open a Pull Request against our `main` branch.
 
 ---
